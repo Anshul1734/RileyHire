@@ -40,7 +40,7 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/packages/contracts/package.json packages/contracts/package.json
 COPY --from=build /app/packages/contracts/dist packages/contracts/dist
 COPY --from=build /app/apps/api/dist apps/api/dist
-COPY apps/api/package.json apps/api/prisma.config.ts apps/api/
+COPY apps/api/package.json apps/api/prisma.config.ts apps/api/start.sh apps/api/
 COPY apps/api/prisma apps/api/prisma
 COPY data/question_bank data/question_bank
 COPY data/samples data/samples
