@@ -1,0 +1,68 @@
+{
+  "labels": 52,
+  "k": 5,
+  "setup": "Windows 11 laptop, Docker Desktop (WSL2); API, Postgres 17, Redis 7.4 and Qdrant 1.20.2 in containers; local all-MiniLM-L6-v2 (q8 ONNX) embeddings",
+  "config": {
+    "embeddingProvider": "local:Xenova/all-MiniLM-L6-v2",
+    "dimensions": 384,
+    "defaultMode": "hybrid",
+    "timeoutMs": 350,
+    "rerankBackend": "openai_compatible"
+  },
+  "measuredAt": "2026-12-01 10:11",
+  "modes": [
+    {
+      "mode": "dense",
+      "queries": 52,
+      "recallAtK": {
+        "1": 0.904,
+        "3": 0.942,
+        "5": 0.981
+      },
+      "mrr": 0.932,
+      "latencyP50Ms": 4.0,
+      "latencyP95Ms": 5.449999999999996,
+      "byCollection": {
+        "user_context": {
+          "recallAt1": 0.875,
+          "recallAt5": 1.0,
+          "mrr": 0.92
+        },
+        "question_bank": {
+          "recallAt1": 0.95,
+          "recallAt5": 0.95,
+          "mrr": 0.95
+        }
+      },
+      "misses": [
+        "qb04"
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "queries": 52,
+      "recallAtK": {
+        "1": 0.923,
+        "3": 0.981,
+        "5": 1.0
+      },
+      "mrr": 0.957,
+      "latencyP50Ms": 4.0,
+      "latencyP95Ms": 5.0,
+      "byCollection": {
+        "user_context": {
+          "recallAt1": 0.969,
+          "recallAt5": 1.0,
+          "mrr": 0.984
+        },
+        "question_bank": {
+          "recallAt1": 0.85,
+          "recallAt5": 1.0,
+          "mrr": 0.912
+        }
+      },
+      "misses": []
+    }
+  ],
+  "runId": "cmx47mwqv000601o0qa0fngtc"
+}

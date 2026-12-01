@@ -46,7 +46,7 @@ from .contracts import (
 from .event_sender import EventSender
 from .pacing import Pacer
 from .pipelines import build_session
-from .prompts import RECOVERY_LINE, TIME_UP_LINE, WRAP_UP_INSTRUCTION, build_instructions
+from .prompts import CONDUCT_END_LINE, RECOVERY_LINE, TIME_UP_LINE, WRAP_UP_INSTRUCTION, build_instructions
 from .turn_tracker import TurnTracker
 
 log = logging.getLogger("interviewer.runtime")
@@ -99,6 +99,7 @@ class InterviewRuntime:
         )
         self._prefetch: asyncio.Task[NextQuestionResponse] | None = None
         self._ended = False
+        self._conduct_ending = False
         self._last_caption_at = 0.0
         self._save_task: asyncio.Task | None = None
         self._pace_task: asyncio.Task | None = None
@@ -285,6 +286,23 @@ class InterviewRuntime:
             log.debug("state save failed: %s", err)
 
     # ------------------------------------------------------------------ end
+
+    def end_for_conduct(self, category: str) -> None:
+        """Ends the interview because of the candidate's conduct: a fixed closing line, then leave."""
+        if self._ended or self._conduct_ending:
+            return
+        self._conduct_ending = True
+        log.warning("ending interview for candidate conduct (%s)", category)
+        self._spawn(self._close_for_conduct(category))
+
+    async def _close_for_conduct(self, category: str) -> None:
+        if self.session is not None:
+            with contextlib.suppress(Exception):
+                await self.session.interrupt()
+            with contextlib.suppress(Exception):
+                handle = self.session.say(CONDUCT_END_LINE, allow_interruptions=False)
+                await asyncio.wait_for(handle.wait_for_playout(), timeout=15)
+        self.request_end("conduct", detail=category)
 
     def request_end(self, reason: EndReason, *, detail: str | None = None, shutdown: bool = True) -> None:
         if self._ended:

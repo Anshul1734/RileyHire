@@ -193,6 +193,12 @@ export class SessionsService {
       await this.abandon(sessionId, detail ? `agent_error: ${detail}`.slice(0, 200) : 'agent_error');
       return;
     }
+    if (reason === 'conduct') {
+      // Ended for abuse: close it without a scorecard, so the judge never runs on it.
+      this.logger.warn({ sessionId, detail }, 'interview ended for candidate conduct');
+      await this.abandon(sessionId, 'conduct');
+      return;
+    }
     await this.end(sessionId, reason);
   }
 

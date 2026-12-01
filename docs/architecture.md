@@ -90,3 +90,13 @@ OpenAI-compatible hosts do not share one structured-output feature, so the `open
 
 - Some hosted chat templates (Qwen on Groq) reject a request with no user message, which is what the interviewer's opening line is. A placeholder user turn is added to the copy sent to the provider; the session history and transcript are unchanged.
 - Every reply resends the whole prompt, so on an 8,000 tokens/minute limit prompt size decides latency. `PROMPT_BUDGET=compact` trims document excerpts and `LLM_HISTORY_ITEMS` sends only recent conversation (LiveKit's `truncate` keeps the instructions and never splits a tool call from its result). A late-interview reply went from ~5,900 to ~1,700 prompt tokens.
+
+## Conduct guardrail
+
+`InterviewerAgent.on_user_turn_completed` runs after each candidate turn and before the LLM replies. `conduct.detect_abuse` matches abuse aimed at the interviewer (insults, threats, sexual harassment) and ignores casual profanity and reported speech. On a match it raises `StopResponse`, so the LLM never answers. The runtime then:
+
+1. interrupts any speech in progress
+2. says the fixed `CONDUCT_END_LINE`
+3. sends `session_end` with reason `conduct`
+
+For subtler cases the prompt tells the model to call `end_interview` with reason `conduct`, which follows the same path. The API closes these sessions as `ABANDONED` with `endReason = "conduct"` and never enqueues scoring.

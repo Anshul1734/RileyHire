@@ -93,6 +93,8 @@ export default function SessionReportPage() {
           <p className="text-sm">
             This session ended without a scorecard ({s.endReason?.replace(/_/g, ' ') ?? 'abandoned'}).{' '}
             {s.endReason?.startsWith('agent_error') && 'The voice pipeline failed repeatedly; please try again.'}
+            {s.endReason === 'conduct' &&
+              'Riley ended this interview because the conversation became abusive or inappropriate. You can start a new practice session whenever you are ready.'}
           </p>
         </Card>
       )}

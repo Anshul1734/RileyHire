@@ -220,7 +220,8 @@
                   "completed",
                   "time_limit",
                   "user_left",
-                  "error"
+                  "error",
+                  "conduct"
                 ]
               },
               "detail": {

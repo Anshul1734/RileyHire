@@ -15,7 +15,7 @@ Speaker = Literal["USER", "INTERVIEWER"]
 Collection = Literal["question_bank", "user_context", "session_memory"]
 Pipeline = Literal["CASCADE", "SPEECH_TO_SPEECH"]
 AgentStateName = Literal["initializing", "listening", "thinking", "speaking"]
-EndReason = Literal["completed", "time_limit", "user_left", "error"]
+EndReason = Literal["completed", "time_limit", "user_left", "error", "conduct"]
 Phase = Literal["opening", "main", "closing", "ended"]
 
 

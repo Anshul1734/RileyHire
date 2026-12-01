@@ -251,6 +251,20 @@ describe('interview session lifecycle', () => {
     expect(res.body.endReason).toMatch(/agent_error/);
   });
 
+  it('closes a session ended for candidate conduct without scoring it', async () => {
+    const u = await registerUser(t, 'abusive');
+    const { session } = await newSession(u.auth);
+    await t.http
+      .post('/internal/events')
+      .set(agentAuth)
+      .send({ events: [{ type: 'session_end', sessionId: session.id, reason: 'conduct', detail: 'insult' }] })
+      .expect(200);
+    const res = await t.http.get(`/sessions/${session.id}`).set(u.auth).expect(200);
+    expect(res.body.status).toBe('ABANDONED');
+    expect(res.body.endReason).toBe('conduct');
+    expect(res.body.scorecard ?? null).toBeNull();
+  });
+
   it('keeps users out of each other\'s sessions', async () => {
     const a = await registerUser(t, 'a');
     const b = await registerUser(t, 'b');

@@ -13,9 +13,10 @@ import time
 from typing import TYPE_CHECKING, Literal
 
 import httpx
-from livekit.agents import Agent, RunContext, function_tool
+from livekit.agents import Agent, RunContext, StopResponse, function_tool, llm
 
 from .api_client import SessionGoneError
+from .conduct import detect_abuse
 from .prompts import describe_question, opening_instruction, prompt_budget
 
 if TYPE_CHECKING:
@@ -32,6 +33,14 @@ class InterviewerAgent(Agent):
 
     async def on_enter(self) -> None:
         self.session.generate_reply(instructions=opening_instruction(self._resuming))
+
+    async def on_user_turn_completed(self, turn_ctx: llm.ChatContext, new_message: llm.ChatMessage) -> None:
+        # Runs after the candidate finishes a turn and before the LLM replies: clear abuse aimed
+        # at the interviewer ends the interview with a fixed line, and the LLM never answers it.
+        category = detect_abuse(new_message.text_content or "")
+        if category:
+            self._runtime.end_for_conduct(category)
+            raise StopResponse()
 
     @function_tool
     async def retrieve_context(
@@ -96,13 +105,18 @@ class InterviewerAgent(Agent):
         )
 
     @function_tool
-    async def end_interview(self, context: RunContext, reason: str = "completed") -> str:
-        """End the interview. Call this only after you have thanked the candidate and said goodbye.
+    async def end_interview(self, context: RunContext, reason: Literal["completed", "conduct"] = "completed") -> str:
+        """End the interview.
 
         Args:
-            reason: Short reason, e.g. "completed".
+            reason: "completed" after you have thanked the candidate and said goodbye. "conduct" when
+                the candidate is abusive, hateful, threatening or sexually inappropriate: call it right
+                away without saying anything else; the closing line is spoken for you.
         """
+        if reason == "conduct":
+            self._runtime.end_for_conduct("model_flagged")
+            return "The interview has been ended because of the candidate's conduct. Say nothing further."
         # Let the goodbye that preceded this call finish playing before leaving the room.
         await context.wait_for_playout()
-        self._runtime.request_end("completed", detail=reason[:200])
+        self._runtime.request_end("completed")
         return "The interview has ended."

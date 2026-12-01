@@ -86,7 +86,8 @@ export const AgentStateEventSchema = z.object({
 });
 export type AgentStateEvent = z.infer<typeof AgentStateEventSchema>;
 
-export const SessionEndReasonSchema = z.enum(['completed', 'time_limit', 'user_left', 'error']);
+/** conduct: the interviewer ended the session because the candidate was abusive. */
+export const SessionEndReasonSchema = z.enum(['completed', 'time_limit', 'user_left', 'error', 'conduct']);
 export type SessionEndReason = z.infer<typeof SessionEndReasonSchema>;
 
 export const SessionEndEventSchema = z.object({

@@ -128,3 +128,8 @@ def test_dispatch_metadata_round_trip(schema):
     meta = {"sessionId": "s", "pipeline": "SPEECH_TO_SPEECH", "traceparent": None, "evalRunId": "run_1"}
     validate(schema("dispatch-metadata"), meta)
     assert DispatchMetadata.model_validate(meta).eval_run_id == "run_1"
+
+
+def test_conduct_end_reason_is_accepted_by_the_api_schema(schema):
+    event = SessionEndEvent(session_id="s", reason="conduct", detail="insult")
+    validate(schema("agent-event-batch"), {"events": [event.wire()]})

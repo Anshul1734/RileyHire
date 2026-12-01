@@ -1,15 +1,15 @@
 {
   "labels": 52,
   "k": 5,
-  "setup": "Windows 11 laptop; API, Postgres, Redis and Qdrant 1.20.2 on localhost; local Xenova/all-MiniLM-L6-v2 (q8 ONNX) embeddings; heuristic reranker (no LLM key)",
+  "setup": "Windows 11 laptop, Docker Desktop (WSL2); API, Postgres 17, Redis 7.4 and Qdrant 1.20.2 in containers; local all-MiniLM-L6-v2 (q8 ONNX) embeddings",
   "config": {
     "embeddingProvider": "local:Xenova/all-MiniLM-L6-v2",
     "dimensions": 384,
-    "defaultMode": "dense",
+    "defaultMode": "hybrid",
     "timeoutMs": 350,
-    "rerankBackend": "heuristic"
+    "rerankBackend": "openai_compatible"
   },
-  "measuredAt": "2026-11-28 12:52",
+  "measuredAt": "2026-12-01 10:13",
   "modes": [
     {
       "mode": "dense",
@@ -20,8 +20,8 @@
         "5": 0.981
       },
       "mrr": 0.932,
-      "latencyP50Ms": 5.0,
-      "latencyP95Ms": 5.449999999999996,
+      "latencyP50Ms": 3.0,
+      "latencyP95Ms": 4.449999999999996,
       "byCollection": {
         "user_context": {
           "recallAt1": 0.875,
@@ -43,51 +43,26 @@
       "queries": 52,
       "recallAtK": {
         "1": 0.904,
-        "3": 1.0,
+        "3": 0.981,
         "5": 1.0
       },
-      "mrr": 0.946,
-      "latencyP50Ms": 6.0,
-      "latencyP95Ms": 7.449999999999996,
+      "mrr": 0.947,
+      "latencyP50Ms": 4.0,
+      "latencyP95Ms": 6.349999999999987,
       "byCollection": {
         "user_context": {
           "recallAt1": 0.906,
           "recallAt5": 1.0,
-          "mrr": 0.948
+          "mrr": 0.953
         },
         "question_bank": {
           "recallAt1": 0.9,
           "recallAt5": 1.0,
-          "mrr": 0.942
-        }
-      },
-      "misses": []
-    },
-    {
-      "mode": "hybrid_rerank",
-      "queries": 52,
-      "recallAtK": {
-        "1": 0.865,
-        "3": 1.0,
-        "5": 1.0
-      },
-      "mrr": 0.933,
-      "latencyP50Ms": 6.0,
-      "latencyP95Ms": 7.0,
-      "byCollection": {
-        "user_context": {
-          "recallAt1": 0.844,
-          "recallAt5": 1.0,
-          "mrr": 0.922
-        },
-        "question_bank": {
-          "recallAt1": 0.9,
-          "recallAt5": 1.0,
-          "mrr": 0.95
+          "mrr": 0.938
         }
       },
       "misses": []
     }
   ],
-  "runId": "cmx0316qm0001n0vc5lre8pl2"
+  "runId": "cmx47pisx000a01o0sx7y9dbt"
 }

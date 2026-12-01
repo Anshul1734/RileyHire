@@ -189,14 +189,21 @@ The harness in [`eval/`](eval/README.md) turns the app into evidence. Everything
 
 | Mode | Recall@1 | Recall@3 | Recall@5 | MRR | p50 latency | p95 latency |
 |---|---|---|---|---|---|---|
-| dense | 0.90 | 0.94 | 0.98 | 0.93 | 5 ms | 5 ms |
-| hybrid | 0.90 | 1.00 | 1.00 | 0.95 | 6 ms | 7 ms |
-| hybrid_rerank | 0.86 | 1.00 | 1.00 | 0.93 | 6 ms | 7 ms |
+| dense | 0.90 | 0.94 | 0.98 | 0.93 | 3 ms | 4 ms |
+| hybrid | 0.90 | 0.98 | 1.00 | 0.95 | 4 ms | 6 ms |
 
-52 labelled queries; embeddings `local:Xenova/all-MiniLM-L6-v2`, rerank `heuristic`; setup: Windows 11 laptop; API, Postgres, Redis and Qdrant 1.20.2 on localhost; local Xenova/all-MiniLM-L6-v2 (q8 ONNX) embeddings; heuristic reranker (no LLM key); measured 2026-11-28 12:52.
+52 labelled queries; embeddings `local:Xenova/all-MiniLM-L6-v2`, rerank `openai_compatible`; setup: Windows 11 laptop, Docker Desktop (WSL2); API, Postgres 17, Redis 7.4 and Qdrant 1.20.2 in containers; local all-MiniLM-L6-v2 (q8 ONNX) embeddings; measured 2026-12-01 10:13.
 <!-- RESULTS:END -->
 
-Hybrid retrieval is the default because it reached recall@3 = 1.00 and the best MRR at about 1 ms extra. Latency depends on network, provider load and hardware, so compare runs made on the same setup, and run each scenario several times (`--repeats`).
+Hybrid retrieval is the default. Across two runs on the current stack, compared with dense search, it raised:
+
+- recall@3 from 0.94 to 0.98
+- recall@5 from 0.98 to 1.00
+- MRR from 0.93 to 0.95–0.96
+
+The cost is about 1 ms. Hybrid scores move slightly between runs because the sparse half weights terms by IDF across the whole collection, so other users' documents shift them. An earlier run on a smaller corpus measured recall@3 = 1.00.
+
+Latency depends on network, provider load and hardware, so compare runs made on the same setup, and run each scenario several times (`--repeats`).
 
 ## Testing
 
@@ -204,8 +211,8 @@ Hybrid retrieval is the default because it reached recall@3 = 1.00 and the best 
 |---|---|---|
 | Unit (API, 58 tests) | Chunking, sparse vectors, rubric validation and label mapping, overall-score maths, session state machine, judge backend (JSON mode, retries, rate limits), embedding cache codec, contract/enum sync | `npm test -w @vic/api` |
 | Unit (contracts, 7 tests) | Agent event contract bounds, credential normalisation, filler-word and word counts | `npm test -w @vic/contracts` |
-| Integration (20 tests) | Every API flow against real Postgres, Redis and Qdrant after `prisma migrate deploy`. See the list after this table. | `npm run test:integration` (Testcontainers, or `INTEGRATION_*` URLs) |
-| Agent and contract (34 tests) | Payloads validate against JSON Schema exported from the API's zod schemas; turn indexing and stage timings; buffered event delivery with disk spill; pacing; prompt fencing; provider adapters (opening turn, history window, compact prompt) | `pytest apps/agent/tests` |
+| Integration (21 tests) | Every API flow against real Postgres, Redis and Qdrant after `prisma migrate deploy`. See the list after this table. | `npm run test:integration` (Testcontainers, or `INTEGRATION_*` URLs) |
+| Agent and contract (56 tests) | Payloads validate against JSON Schema exported from the API's zod schemas; turn indexing and stage timings; buffered event delivery with disk spill; pacing; prompt fencing; provider adapters (opening turn, history window, compact prompt); conduct guardrail (20 abuse and non-abuse phrasings, reply cancelled before the LLM) | `pytest apps/agent/tests` |
 | Eval harness (9 tests) | Recall, MRR, percentiles (matching Postgres), WER, correlations, barge-in and cost; scenarios, labelled set, task-success rules, report rendering | `pytest eval/tests` |
 | Voice end to end | Scripted audio through a LiveKit room, with assertions on transcript and metrics | `python -m vic_eval.replay` |
 | Load | Concurrent sessions and ingestion bursts | `k6 run load/k6/api-load.js` |
@@ -216,6 +223,7 @@ The integration suite covers:
 - ingestion idempotency, plus user and target scoping of vectors
 - agent-event idempotency and WebSocket captions
 - the scoring transaction and analytics percentiles
+- conduct-ended sessions are closed without scoring
 - Prometheus output and delete-my-data
 
 CI (GitHub Actions) runs on every push. It runs lint, typechecks, unit tests and builds, then the integration suite against service containers, the migration drift check and the Python suites. On `main` it also builds container images and pushes them to GHCR.
@@ -226,6 +234,29 @@ CI (GitHub Actions) runs on every push. It runs lint, typechecks, unit tests and
 - **Metrics.** Prometheus histograms cover turn latency per stage and pipeline, retrieval latency by collection and mode, and HTTP latency by route. Counters cover barge-ins, LLM tokens, agent events, job outcomes and session transitions.
 - **Dashboards.** A provisioned Grafana board shows latency percentiles against the 800 ms budget, the stage breakdown, retrieval, queue health and error rates.
 - **Logs.** All logs are structured JSON with the session id and a salted hash of the user id. Credentials, cookies and document text are redacted.
+
+## Safety: conduct guardrail
+
+Riley ends the interview immediately if the candidate becomes abusive. Two layers handle this:
+
+1. **Rules, checked before any reply.** When the candidate finishes a turn, and before the LLM is asked to answer, a rule-based detector looks for abuse aimed at the interviewer: insults ("you're useless"), threats and sexual harassment. On a match:
+   - the LLM reply is cancelled
+   - Riley says one fixed closing line, which is never LLM-generated and so cannot be manipulated
+   - the session ends
+
+   Casual swearing ("damn, I forgot the complexity") and quoted speech in a story ("my manager told me I was useless") do not trigger it.
+2. **Model judgement for subtler cases.** Riley is told to call `end_interview` with reason `conduct` for hateful, threatening or sexually inappropriate remarks the rules miss. Ordinary frustration or nervousness does not count as abuse.
+
+Tested live on Groq's Qwen 3.8 27B:
+
+| Candidate said | Rules matched? | Result |
+|---|---|---|
+| A hateful remark | No | Model ended the interview |
+| A sexist remark | No | Model ended the interview |
+| A frustrated answer | No | Riley stayed calm and continued |
+| A normal answer | No | Riley continued |
+
+A session ended for conduct is closed as `ABANDONED` with reason `conduct` and is never sent to the judge. Its report page explains why it ended.
 
 ## Security and privacy
 
