@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import time
 
 from livekit.agents import AgentServer, JobContext, JobProcess, cli
 from livekit.plugins import silero
@@ -20,6 +21,7 @@ from opentelemetry import trace
 from .api_client import ApiClient, SessionGoneError
 from .config import Settings
 from .contracts import DispatchMetadata, SessionEndEvent
+from .pipelines import WarmComponents
 from .runtime import InterviewRuntime
 from .telemetry import attach_parent, bind_session, setup_tracing, tracer
 
@@ -33,14 +35,21 @@ def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = silero.VAD.load()
 
 
-server = AgentServer(setup_fnc=prewarm)
+server = (
+    AgentServer(setup_fnc=prewarm, num_idle_processes=settings.idle_processes)
+    if settings.idle_processes is not None
+    else AgentServer(setup_fnc=prewarm)
+)
 
 
 @server.rtc_session(agent_name=settings.agent_name)
 async def entrypoint(ctx: JobContext) -> None:
+    job_started = time.perf_counter()
     settings.validate()
     setup_tracing(settings.otel_endpoint)
     meta = DispatchMetadata.model_validate_json(ctx.job.metadata or "{}")
+    # Open the voice and LLM connections now, while the context loads and the room connects.
+    warm = WarmComponents(settings, meta.pipeline)
     attach_parent(meta.traceparent)
     bind_session(meta.session_id, None)
 
@@ -60,10 +69,20 @@ async def entrypoint(ctx: JobContext) -> None:
             await api.aclose()
             return
         bind_session(context.session_id, context.user_hash)
+        context_ms = (time.perf_counter() - job_started) * 1000
 
         await ctx.connect()
         try:
-            runtime = InterviewRuntime(ctx, settings, api, context, ctx.proc.userdata["vad"])
+            runtime = InterviewRuntime(
+                ctx,
+                settings,
+                api,
+                context,
+                ctx.proc.userdata["vad"],
+                job_started=job_started,
+                context_ms=context_ms,
+                warm=warm,
+            )
             await runtime.run()
         except Exception as err:
             # A pipeline that cannot start (missing provider key, bad model name) must not leave the

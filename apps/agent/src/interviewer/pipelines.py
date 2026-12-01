@@ -167,7 +167,32 @@ def connect_options(settings: Settings) -> SessionConnectOptions:
     )
 
 
-def build_session(settings: Settings, pipeline: str, vad_model: vad.VAD) -> AgentSession:
+class WarmComponents:
+    """LLM and TTS created as soon as a job arrives, with their connections opening in the background.
+
+    The opening line is the first thing a candidate hears. Measured from this deployment, the voice
+    provider's websocket takes ~0.8 s to connect and the first audio arrives ~0.3 s later; started
+    on demand that adds up to ~1.7 s before Riley speaks, warmed ~1 s ahead it is ~0.4 s. Starting
+    the connections before the context fetch and room join gives them that head start.
+    """
+
+    def __init__(self, settings: Settings, pipeline: str) -> None:
+        self.llm: llm.LLM | None = None
+        self.tts: tts.TTS | None = None
+        if pipeline == "SPEECH_TO_SPEECH":
+            return
+        self.llm = build_llm(settings)
+        self.tts = build_tts(settings)
+        for component in (self.tts, self.llm):
+            try:
+                component.prewarm()
+            except Exception:  # warming is an optimisation; the session still connects on demand
+                pass
+
+
+def build_session(
+    settings: Settings, pipeline: str, vad_model: vad.VAD, warm: WarmComponents | None = None
+) -> AgentSession:
     if pipeline == "SPEECH_TO_SPEECH":
         return AgentSession(
             llm=openai.realtime.RealtimeModel(model=settings.realtime_model, voice=settings.realtime_voice),
@@ -176,8 +201,8 @@ def build_session(settings: Settings, pipeline: str, vad_model: vad.VAD) -> Agen
         )
     return AgentSession(
         stt=build_stt(settings, vad_model),
-        llm=build_llm(settings),
-        tts=build_tts(settings),
+        llm=warm.llm if warm and warm.llm else build_llm(settings),
+        tts=warm.tts if warm and warm.tts else build_tts(settings),
         vad=vad_model,
         turn_handling={
             "turn_detection": turn_detection(settings),

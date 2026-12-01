@@ -1,0 +1,10 @@
+# Build context for the agent image (also uploaded to LiveKit Cloud's build service).
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
+.env
+.env.*
+*.env
+spill

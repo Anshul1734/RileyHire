@@ -95,3 +95,23 @@ def test_interviewer_introduces_itself_by_name():
     assert INTERVIEWER_NAME == "Riley"
     assert "introduce yourself as Riley" in opening_instruction(False)
     assert "Riley" not in opening_instruction(True)  # on a rejoin it just apologises and continues
+
+
+def test_interviewer_may_only_finish_after_the_interview_has_happened():
+    import time as _time
+
+    from interviewer.pacing import Pacer
+
+    p = Pacer(time_limit_sec=600, target_main_questions=3, started_at_epoch_s=_time.time())
+    assert not p.may_finish()  # opening: a misfired end_interview must be refused
+    p.on_main_question(1)
+    assert not p.may_finish()
+    p.on_main_question(3)
+    assert p.may_finish()  # enough questions asked
+
+    q = Pacer(time_limit_sec=600, target_main_questions=5, started_at_epoch_s=_time.time())
+    q.begin_closing()
+    assert q.may_finish()  # closing has started
+
+    r = Pacer(time_limit_sec=600, target_main_questions=5, started_at_epoch_s=_time.time() - 540)
+    assert r.may_finish()  # under 90 s left

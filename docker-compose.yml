@@ -111,7 +111,7 @@ services:
       qdrant: { condition: service_started }
 
   agent:
-    build: { context: ., dockerfile: apps/agent/Dockerfile }
+    build: { context: ./apps/agent }
     # Shares LiveKit's network namespace, so the ICE candidate 127.0.0.1 reaches the server
     # both from this container and from the browser on the host (via the published ports).
     network_mode: "service:livekit"

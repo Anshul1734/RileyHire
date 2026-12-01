@@ -45,7 +45,7 @@ from .contracts import (
 )
 from .event_sender import EventSender
 from .pacing import Pacer
-from .pipelines import build_session
+from .pipelines import WarmComponents, build_session
 from .prompts import CONDUCT_END_LINE, RECOVERY_LINE, TIME_UP_LINE, WRAP_UP_INSTRUCTION, build_instructions
 from .turn_tracker import TurnTracker
 
@@ -62,8 +62,17 @@ class InterviewRuntime:
         api: ApiClient,
         context: SessionContext,
         vad_model: vad.VAD,
+        *,
+        job_started: float | None = None,
+        context_ms: float | None = None,
+        warm: WarmComponents | None = None,
     ) -> None:
+        self._warm = warm
         self.job = job
+        # Startup timing for the opening line: the first thing a candidate experiences.
+        self._job_started = job_started if job_started is not None else time.perf_counter()
+        self._context_ms = context_ms
+        self._opening: dict[str, int] = {}
         self.settings = settings
         self.api = api
         self.context = context
@@ -112,14 +121,23 @@ class InterviewRuntime:
 
     async def run(self) -> None:
         self.events.start()
-        self.session = build_session(self.settings, self.context.pipeline, self._vad)
+        self.session = build_session(self.settings, self.context.pipeline, self._vad, self._warm)
         self.agent = InterviewerAgent(self, self._instructions, resuming=self.resuming)
         self._wire(self.session)
         self.job.add_shutdown_callback(self.aclose)
         await self.session.start(agent=self.agent, room=self.job.room, record=False)
         self._pace_task = asyncio.create_task(self._pace_loop(), name="pacer")
         self.save_state_soon()
-        log.info("interview started (pipeline=%s, resuming=%s)", self.context.pipeline, self.resuming)
+        log.info(
+            "interview started (pipeline=%s, resuming=%s) after %d ms (context %s ms)",
+            self.context.pipeline,
+            self.resuming,
+            self._since_job_ms(),
+            round(self._context_ms) if self._context_ms is not None else "?",
+        )
+
+    def _since_job_ms(self) -> int:
+        return round((time.perf_counter() - self._job_started) * 1000)
 
     def _spawn(self, coro) -> None:
         task = asyncio.create_task(coro)
@@ -176,16 +194,26 @@ class InterviewRuntime:
         )
 
     def _on_agent_state(self, ev: AgentStateChangedEvent) -> None:
+        if ev.new_state == "speaking" and "first_audio" not in self._opening:
+            self._opening["first_audio"] = self._since_job_ms()
+            log.info(
+                "opening line: first audio %d ms after the job started (LLM first token %s ms, TTS first byte %s ms)",
+                self._opening["first_audio"],
+                self._opening.get("llm_ttft", "?"),
+                self._opening.get("tts_ttfb", "?"),
+            )
         state = "listening" if ev.new_state == "idle" else ev.new_state
         self.events.emit(AgentStateEvent(session_id=self.session_id, state=state))
 
     def _on_metrics(self, ev: MetricsCollectedEvent) -> None:
         m = ev.metrics
         if isinstance(m, metrics.LLMMetrics):
+            self._opening.setdefault("llm_ttft", round(m.ttft * 1000))
             self.tracker.add_llm_usage(m.prompt_tokens, m.completion_tokens)
         elif isinstance(m, metrics.STTMetrics):
             self.tracker.add_stt_audio(m.audio_duration)
         elif isinstance(m, metrics.TTSMetrics):
+            self._opening.setdefault("tts_ttfb", round(m.ttfb * 1000))
             self.tracker.add_tts_characters(m.characters_count)
         elif isinstance(m, metrics.RealtimeModelMetrics):
             if m.ttft >= 0:

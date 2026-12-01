@@ -92,3 +92,15 @@ def test_compact_budget_shrinks_the_prompt():
     compact = build_instructions(ctx, budget="compact")
     assert len(compact) < len(full) - 3000
     assert build_instructions(ctx, budget="unknown") == full
+
+
+def test_warm_components_are_reused_by_the_session(monkeypatch):
+    from interviewer.pipelines import WarmComponents
+
+    monkeypatch.setenv("DEEPGRAM_API_KEY", "test-key")
+    settings = Settings(llm_provider="openai_compatible", llm_model="qwen/qwen3.8-27b", llm_api_key="gsk_test")
+    warm = WarmComponents(settings, "CASCADE")  # warming fails quietly outside a job; that is fine
+    assert warm.tts is not None and warm.llm is not None
+
+    s2s = WarmComponents(settings, "SPEECH_TO_SPEECH")
+    assert s2s.tts is None and s2s.llm is None

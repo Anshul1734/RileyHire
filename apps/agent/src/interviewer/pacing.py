@@ -39,6 +39,15 @@ class Pacer:
     def enough_questions(self) -> bool:
         return self.main_questions_asked >= self.target_main_questions
 
+    def may_finish(self) -> bool:
+        """Whether the interviewer may end the interview on its own.
+
+        Only once the closing has started, enough main questions were asked, or under 90 s remain.
+        Without this, a model that misfires its end_interview tool (seen once, on the opening turn)
+        would end a real session before the candidate said a word.
+        """
+        return self.phase in ("closing", "ended") or self.enough_questions() or self.remaining_s() <= 90
+
     def time_up(self) -> bool:
         return self.remaining_s() <= 0
 

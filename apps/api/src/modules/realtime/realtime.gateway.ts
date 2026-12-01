@@ -26,7 +26,7 @@ const room = (sessionId: string) => `session:${sessionId}`;
  * authenticate with the user's access token at handshake, and may only join
  * rooms for sessions they own.
  */
-@WebSocketGateway({ namespace: '/realtime', cors: { origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000', credentials: true } })
+@WebSocketGateway({ namespace: '/realtime', cors: { origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','), credentials: true } })
 export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnModuleDestroy {
   private readonly logger = new Logger(RealtimeGateway.name);
   private subscriber: Redis | null = null;

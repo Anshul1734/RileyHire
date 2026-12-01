@@ -66,6 +66,11 @@ export default function PracticePage() {
     load().catch((e: Error) => setError(e.message));
   }, [load]);
 
+  // The interview room bundles the LiveKit client; load it now so "Start interview" opens instantly.
+  useEffect(() => {
+    router.prefetch('/interview/prefetch');
+  }, [router]);
+
   // Poll while ingestion is running so statuses update without a reload.
   const ingesting = documents.some((d) => d.status === 'PENDING' || d.status === 'PROCESSING');
   useEffect(() => {

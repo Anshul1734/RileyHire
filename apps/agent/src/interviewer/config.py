@@ -63,6 +63,8 @@ class Settings:
     turn_detector: str = field(default_factory=lambda: _env("TURN_DETECTOR", "multilingual") or "")
     min_endpointing_delay: float = field(default_factory=lambda: _float("MIN_ENDPOINTING_DELAY", 0.5))
     max_endpointing_delay: float = field(default_factory=lambda: _float("MAX_ENDPOINTING_DELAY", 3.0))
+    # Pre-started job processes; each loads its own models (~0.5 GB). Lower it on small hosts.
+    idle_processes: int | None = field(default_factory=lambda: int(v) if (v := _env("AGENT_IDLE_PROCESSES")) else None)
     min_interruption_duration: float = field(default_factory=lambda: _float("MIN_INTERRUPTION_DURATION", 0.5))
 
     # Budgets and failure handling

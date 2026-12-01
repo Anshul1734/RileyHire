@@ -30,3 +30,7 @@ coverage/
 .idea/
 .vscode/
 Thumbs.db
+
+# deployment secrets
+*.secrets.env
+livekit.toml

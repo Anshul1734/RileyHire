@@ -118,7 +118,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          # The agent builds from its own directory (the same context LiveKit Cloud uses).
+          context: ${{ matrix.app == 'agent' && 'apps/agent' || '.' }}
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: |

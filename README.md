@@ -330,7 +330,17 @@ RileyHire/
 
 ## Deployment
 
-See [docs/deployment.md](docs/deployment.md). The API, worker and agent images run on a small VPS or any container platform. Use managed Postgres and Redis, Qdrant Cloud or a Qdrant container, and LiveKit Cloud for media (set `LIVEKIT_URL` / `LIVEKIT_PUBLIC_URL` to your project's `wss://` URL).
+The whole stack deploys on free tiers. The full walkthrough is in [docs/deployment.md](docs/deployment.md).
+
+| Piece | Platform | Config |
+|---|---|---|
+| Web app | **Vercel** | Root Directory `apps/web`; `API_INTERNAL_URL`, `API_PUBLIC_URL` |
+| API + workers + Redis | **Render** (free web service + Key Value) | [`render.yaml`](render.yaml) Blueprint |
+| Postgres | **Neon** | `DATABASE_URL` |
+| Vectors | **Qdrant Cloud** | `QDRANT_URL`, `QDRANT_API_KEY` |
+| Media + voice agent | **LiveKit Cloud** | `lk agent create` from `apps/agent` with [`agent.secrets.example`](apps/agent/agent.secrets.example) |
+
+The same images also run on any container platform or a single VPS with Docker Compose.
 
 ## Design decisions
 

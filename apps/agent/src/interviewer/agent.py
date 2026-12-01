@@ -116,6 +116,13 @@ class InterviewerAgent(Agent):
         if reason == "conduct":
             self._runtime.end_for_conduct("model_flagged")
             return "The interview has been ended because of the candidate's conduct. Say nothing further."
+        pacer = self._runtime.pacer
+        if not pacer.may_finish():
+            log.warning("refused end_interview before the interview was finished: %s", pacer.status_line())
+            return (
+                f"Do not end the interview yet. {pacer.status_line()} "
+                "Continue the interview: if you have not greeted the candidate yet, greet them now."
+            )
         # Let the goodbye that preceded this call finish playing before leaving the room.
         await context.wait_for_playout()
         self._runtime.request_end("completed")
