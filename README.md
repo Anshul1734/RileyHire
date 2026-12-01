@@ -87,7 +87,7 @@ More detail, including the data model, session state machine and LLM provider la
 
 | Layer | Technology |
 |---|---|
-| Web | Next.js 16, React 19, Tailwind CSS 4, Recharts 3, LiveKit Components |
+| Web | Next.js 16, React 19, Tailwind CSS 4 (token-based design system, light and dark themes), Inter, Lucide icons, Recharts 3, LiveKit Components |
 | API and workers | NestJS 12 (ESM), Prisma 7, PostgreSQL 17, BullMQ 5, Redis 7.4, socket.io, zod 4, argon2id |
 | Retrieval | Qdrant 1.20 (named dense + sparse vectors, RRF fusion), transformers.js |
 | Voice | LiveKit server 1.13, LiveKit Agents 1.9 (Python 3.11), Deepgram, Groq / Anthropic |
@@ -307,10 +307,11 @@ RileyHire/
 │   │   └── test/                 integration tests against real Postgres, Redis and Qdrant
 │   ├── web/                      Next.js 16 client
 │   │   └── src/
-│   │       ├── app/              dashboard, targets (Practice), interview/[id], sessions/[id], metrics,
-│   │       │                     settings, login, register, api/[...path] (same-origin proxy)
-│   │       ├── components/       UI kit, app shell, charts, live transcript
-│   │       └── lib/              API client, auth, realtime socket, formatting
+│   │       ├── app/              landing page, login, register, dashboard, targets (Practice),
+│   │       │                     interview/[id] (focus-mode room), sessions, sessions/[id] (report),
+│   │       │                     metrics, settings, api/[...path] (same-origin proxy)
+│   │       ├── components/       design system (ui.tsx), sidebar shell, Riley voice orb, charts, transcript
+│   │       └── lib/              API client, auth, realtime socket, theme (light/dark/system), formatting
 │   └── agent/                    Python LiveKit voice agent (Riley)
 │       ├── src/interviewer/      agent and its 3 tools, pipelines and provider adapters, prompts, runtime,
 │       │                         pacing, turn tracker, event sender, API client, telemetry

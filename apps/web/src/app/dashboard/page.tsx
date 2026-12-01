@@ -1,13 +1,27 @@
 'use client';
 
-import type { LatencyResponse, SessionSummary, TrendsResponse } from '@vic/contracts';
+import type { Document, LatencyResponse, SessionSummary, Target, TrendsResponse } from '@vic/contracts';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  ClipboardCheck,
+  Gauge,
+  LineChart as LineChartIcon,
+  Mic,
+  Target as TargetIcon,
+  Timer,
+  Trophy,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { TrendChart } from '@/components/charts';
-import { Badge, Card, Empty, ErrorText, StatTile } from '@/components/ui';
+import { SessionTable } from '@/components/session-table';
+import { Card, cx, Empty, ErrorText, LinkButton, PageLoader, StatTile } from '@/components/ui';
 import { api } from '@/lib/api';
-import { dateTime, ms, PIPELINE_LABEL, score, statusTone, TYPE_LABEL, withinBudget } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { ms, score } from '@/lib/format';
 
 interface Summary {
   scored: number;
@@ -15,128 +29,192 @@ interface Summary {
   bestOverall: number | null;
 }
 
+interface Data {
+  summary: Summary;
+  trends: TrendsResponse;
+  sessions: SessionSummary[];
+  latency: LatencyResponse;
+  documents: Document[];
+  targets: Target[];
+}
+
 export default function DashboardPage() {
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [trends, setTrends] = useState<TrendsResponse | null>(null);
-  const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
-  const [latency, setLatency] = useState<LatencyResponse | null>(null);
+  const { user } = useAuth();
+  const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
       api<Summary>('/analytics/summary'),
       api<TrendsResponse>('/analytics/trends'),
-      api<SessionSummary[]>('/sessions?limit=15'),
+      api<SessionSummary[]>('/sessions?limit=8'),
       api<LatencyResponse>('/analytics/latency'),
+      api<Document[]>('/documents'),
+      api<Target[]>('/targets'),
     ])
-      .then(([s, t, list, l]) => {
-        setSummary(s);
-        setTrends(t);
-        setSessions(list);
-        setLatency(l);
-      })
+      .then(([summary, trends, sessions, latency, documents, targets]) =>
+        setData({ summary, trends, sessions, latency, documents, targets }),
+      )
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  const cascade = latency?.rows.find((r) => r.pipeline === 'CASCADE');
+  const name = user?.email.split('@')[0] ?? '';
 
   return (
     <AppShell>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Your progress</h1>
-          <p className="text-sm text-ink-2">Scores, weak areas and how fast the interviewer responded.</p>
-        </div>
-        <Link href="/targets" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink">
-          Start a practice interview
-        </Link>
-      </div>
-      <ErrorText>{error}</ErrorText>
+      {error && <ErrorText>{error}</ErrorText>}
+      {!data ? (
+        !error && <PageLoader />
+      ) : (
+        <Overview data={data} name={name} />
+      )}
+    </AppShell>
+  );
+}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile label="Scored interviews" value={summary?.scored ?? '—'} />
-        <StatTile label="Average score" value={score(summary?.averageOverall)} hint="out of 100" />
-        <StatTile label="Best score" value={score(summary?.bestOverall)} hint="out of 100" />
+function Overview({ data, name }: { data: Data; name: string }) {
+  const { summary, trends, sessions, latency, documents, targets } = data;
+  const cascade = latency.rows.find((r) => r.pipeline === 'CASCADE');
+  const hasResume = documents.some((d) => d.kind === 'RESUME' && d.status === 'READY');
+  const isNew = sessions.length === 0;
+
+  return (
+    <>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm text-ink-3">{greeting()}</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{name ? `Welcome back, ${name}` : 'Welcome back'}</h1>
+          <p className="mt-1.5 text-sm text-ink-2">Your interview performance, focus areas and how quickly Riley responded.</p>
+        </div>
+        <LinkButton href="/targets" icon={Mic}>
+          Start an interview
+        </LinkButton>
+      </div>
+
+      {isNew && <GetStarted hasResume={hasResume} hasTarget={targets.length > 0} />}
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon={ClipboardCheck} label="Scored interviews" value={summary.scored} hint={`${sessions.length ? 'across all targets' : 'none yet'}`} />
+        <StatTile icon={Gauge} label="Average score" value={score(summary.averageOverall)} hint="out of 100" />
+        <StatTile icon={Trophy} label="Best score" value={score(summary.bestOverall)} hint="out of 100" />
         <StatTile
+          icon={Timer}
           label="Response time (p50)"
           value={ms(cascade?.endToEnd.p50)}
-          hint={cascade ? `p95 ${ms(cascade.endToEnd.p95)} · budget ${latency?.budgetMs} ms` : 'no voice turns yet'}
+          hint={cascade ? `p95 ${ms(cascade.endToEnd.p95)} · budget ${latency.budgetMs} ms` : 'no voice turns yet'}
         />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Overall score over time" className="lg:col-span-2">
-          {trends && trends.points.length > 0 ? (
+        <Card title="Score over time" description="Overall score per interview and a 3-session average" className="lg:col-span-2">
+          {trends.points.length > 0 ? (
             <TrendChart points={trends.points} />
           ) : (
-            <Empty title="No scored interviews yet">Finish an interview to see your trend.</Empty>
+            <Empty icon={LineChartIcon} title="No scored interviews yet">
+              Finish an interview to see your trend here.
+            </Empty>
           )}
         </Card>
-        <Card title="Focus areas">
-          {trends?.weakestDimensions.length ? (
-            <ul className="space-y-3">
+        <Card title="Focus areas" description="Your lowest-scoring rubric dimensions">
+          {trends.weakestDimensions.length ? (
+            <ul className="space-y-4">
               {trends.weakestDimensions.map((d) => (
                 <li key={d.key}>
-                  <div className="flex justify-between text-sm">
-                    <span>{d.label}</span>
-                    <span className="tabular text-ink-2">{d.average.toFixed(1)} / 5</span>
+                  <div className="flex items-baseline justify-between text-sm">
+                    <span className="font-medium text-ink">{d.label}</span>
+                    <span className="tabular text-ink-3">{d.average.toFixed(1)} / 5</span>
                   </div>
-                  <div className="mt-1 h-1.5 rounded-full bg-surface-2">
-                    <div className="h-full rounded-full" style={{ width: `${(d.average / 5) * 100}%`, background: 'var(--series-1)' }} />
+                  <div className="mt-2 flex gap-[3px]" aria-hidden>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span
+                        key={n}
+                        className="h-1.5 flex-1 rounded-full"
+                        style={{
+                          background:
+                            n <= Math.floor(d.average)
+                              ? 'var(--series-1)'
+                              : n - 1 < d.average
+                                ? 'color-mix(in srgb, var(--series-1) 45%, var(--surface-3))'
+                                : 'var(--surface-3)',
+                        }}
+                      />
+                    ))}
                   </div>
                 </li>
               ))}
-              <li className="pt-1 text-xs text-ink-2">Your lowest-scoring rubric dimensions on average. The interviewer revisits these.</li>
+              <li className="border-t border-line pt-3 text-xs text-ink-3">Riley revisits these topics in your next interviews.</li>
             </ul>
           ) : (
-            <Empty title="Nothing yet" />
+            <Empty icon={TargetIcon} title="Nothing to focus on yet">
+              Weak areas appear after your first scored interview.
+            </Empty>
           )}
         </Card>
       </div>
 
-      <Card title="Recent sessions" className="mt-4">
-        {sessions && sessions.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-ink-2">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">When</th>
-                  <th className="py-2 pr-4 font-medium">Role</th>
-                  <th className="hidden py-2 pr-4 font-medium md:table-cell">Type</th>
-                  <th className="hidden py-2 pr-4 font-medium lg:table-cell">Pipeline</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 text-right font-medium">Score</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sessions.map((s) => (
-                  <tr key={s.id} className="border-t border-line">
-                    <td className="py-2 pr-4">
-                      <Link className="text-accent" href={s.status === 'ACTIVE' ? `/interview/${s.id}` : `/sessions/${s.id}`}>
-                        {dateTime(s.startedAt)}
-                      </Link>
-                    </td>
-                    <td className="py-2 pr-4">{s.role}{s.company ? ` · ${s.company}` : ''}</td>
-                    <td className="hidden py-2 pr-4 md:table-cell">{TYPE_LABEL[s.interviewType]}</td>
-                    <td className="hidden py-2 pr-4 text-ink-2 lg:table-cell">{PIPELINE_LABEL[s.pipeline]}</td>
-                    <td className="py-2 pr-4">
-                      <Badge tone={statusTone(s.status)}>{s.status.toLowerCase()}</Badge>
-                    </td>
-                    <td className="tabular py-2 text-right font-medium">{score(s.overall)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <Card
+        title="Recent sessions"
+        className="mt-4"
+        action={
+          sessions.length > 0 && (
+            <Link href="/sessions" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              View all <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          )
+        }
+      >
+        {sessions.length > 0 ? (
+          <SessionTable sessions={sessions} />
         ) : (
-          <Empty title="No sessions yet">
-            <Link className="text-accent" href="/targets">Set up an interview target</Link> to begin.
+          <Empty icon={Mic} title="No sessions yet" action={<LinkButton href="/targets">Set up your first interview</LinkButton>}>
+            Your interviews and their scores will be listed here.
           </Empty>
         )}
       </Card>
-      {cascade && !withinBudget(cascade.endToEnd.p50) && (
-        <p className="mt-3 text-xs text-ink-2">Median response time is above the {latency?.budgetMs} ms budget; see Metrics for the stage breakdown.</p>
-      )}
-    </AppShell>
+    </>
   );
+}
+
+function GetStarted({ hasResume, hasTarget }: { hasResume: boolean; hasTarget: boolean }) {
+  const steps = [
+    { done: hasResume, title: 'Upload your resume', body: 'So Riley can ask about your own projects.' },
+    { done: hasTarget, title: 'Create an interview target', body: 'Pick the role, company and interview type.' },
+    { done: false, title: 'Have your first interview', body: 'Talk to Riley and get a scored report.' },
+  ];
+  return (
+    <section className="mb-6 rounded-xl border border-line bg-surface p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[15px] font-semibold">Get started</h2>
+          <p className="mt-1 text-sm text-ink-2">Three quick steps to your first scored interview.</p>
+        </div>
+        <LinkButton href="/targets" variant="secondary" icon={ArrowRight}>
+          Continue setup
+        </LinkButton>
+      </div>
+      <ol className="mt-5 grid gap-3 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <li
+            key={s.title}
+            className={cx('flex gap-3 rounded-lg border p-4', s.done ? 'border-transparent bg-good-soft' : 'border-line bg-page')}
+          >
+            {s.done ? (
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-good" aria-label="Done" />
+            ) : (
+              <Circle className="h-5 w-5 shrink-0 text-ink-3" aria-label={`Step ${i + 1}`} />
+            )}
+            <div>
+              <p className={cx('text-sm font-medium', s.done ? 'text-good' : 'text-ink')}>{s.title}</p>
+              <p className="mt-0.5 text-xs text-ink-2">{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }

@@ -1,23 +1,24 @@
 'use client';
 
-import '@livekit/components-styles';
 import {
-  BarVisualizer,
   LiveKitRoom,
   RoomAudioRenderer,
   StartAudio,
-  TrackToggle,
   useConnectionState,
+  useLocalParticipant,
+  useTrackVolume,
   useVoiceAssistant,
 } from '@livekit/components-react';
 import type { RealtimeEvent, SessionDetail, TurnDto } from '@vic/contracts';
-import { ConnectionState, Track } from 'livekit-client';
+import { ConnectionState, type LocalAudioTrack } from 'livekit-client';
+import { Headphones, Mic, MicOff, PhoneOff, Volume2 } from 'lucide-react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from '@/components/app-shell';
-import { STAGE_LEGEND } from '@/components/charts';
+import { RileyOrb, type OrbState } from '@/components/riley-orb';
 import { TranscriptTurn } from '@/components/transcript';
-import { Badge, Button, Card, ErrorText, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, cx, LinkButton, LogoMark, Spinner, type Tone } from '@/components/ui';
 import { api } from '@/lib/api';
 import { clock, TYPE_LABEL } from '@/lib/format';
 import { useSessionEvents } from '@/lib/realtime';
@@ -53,14 +54,21 @@ export default function InterviewPage() {
   }, [id, router]);
 
   return (
-    <AppShell wide>
-      <ErrorText>{error}</ErrorText>
-      {!session || !join ? (
-        !error && (
-          <div className="flex justify-center py-20">
-            <Spinner />
-          </div>
-        )
+    <AppShell focus>
+      {error ? (
+        <div className="mx-auto max-w-md px-4 py-24">
+          <Alert tone="bad" title="Could not open the interview">
+            {error}
+          </Alert>
+          <LinkButton href="/targets" variant="secondary" className="mt-4">
+            Back to practice
+          </LinkButton>
+        </div>
+      ) : !session || !join ? (
+        <div className="flex h-dvh flex-col items-center justify-center gap-3 text-sm text-ink-2">
+          <Spinner />
+          Preparing your interview room…
+        </div>
       ) : (
         <LiveKitRoom serverUrl={join.url} token={join.token} connect audio video={false} className="contents">
           <Room session={session} />
@@ -71,12 +79,25 @@ export default function InterviewPage() {
   );
 }
 
+const STATE_TEXT: Record<OrbState, string> = {
+  connecting: 'Connecting…',
+  initializing: 'Riley is getting ready…',
+  listening: 'Riley is listening',
+  thinking: 'Riley is thinking',
+  speaking: 'Riley is speaking',
+  idle: 'Riley is listening',
+};
+
 function Room({ session }: { session: SessionDetail }) {
   const router = useRouter();
   const { state, audioTrack, agent } = useVoiceAssistant();
   const connection = useConnectionState();
+  const { localParticipant, microphoneTrack, isMicrophoneEnabled } = useLocalParticipant();
+  const rileyVolume = useTrackVolume(audioTrack);
+  const micVolume = useTrackVolume(microphoneTrack?.track as LocalAudioTrack | undefined);
+
   const [turns, setTurns] = useState<TurnDto[]>(session.turns);
-  const [caption, setCaption] = useState<string>('');
+  const [caption, setCaption] = useState('');
   const [ending, setEnding] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const bottom = useRef<HTMLDivElement>(null);
@@ -105,8 +126,25 @@ function Room({ session }: { session: SessionDetail }) {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [turns.length, caption]);
 
+  const limitMs = session.timeLimitSec * 1000;
   const elapsed = now - new Date(session.startedAt).getTime();
-  const remaining = Math.max(0, session.timeLimitSec * 1000 - elapsed);
+  const remaining = Math.max(0, limitMs - elapsed);
+  const progress = Math.min(1, elapsed / limitMs);
+
+  const orbState: OrbState = useMemo(() => {
+    if (connection !== ConnectionState.Connected || !agent) return 'connecting';
+    const s = state as string;
+    return s === 'speaking' || s === 'thinking' || s === 'listening' || s === 'initializing' ? s : 'idle';
+  }, [connection, agent, state]);
+
+  const conn: { tone: Tone; label: string } =
+    connection === ConnectionState.Connected
+      ? { tone: 'good', label: 'Connected' }
+      : connection === ConnectionState.Reconnecting || connection === ConnectionState.SignalReconnecting
+        ? { tone: 'warn', label: 'Reconnecting' }
+        : connection === ConnectionState.Disconnected
+          ? { tone: 'bad', label: 'Disconnected' }
+          : { tone: 'warn', label: 'Connecting' };
 
   async function end() {
     setEnding(true);
@@ -115,81 +153,138 @@ function Room({ session }: { session: SessionDetail }) {
     router.replace(`/sessions/${session.id}`);
   }
 
-  const status = useMemo(() => {
-    if (connection !== ConnectionState.Connected) return 'Connecting…';
-    if (!agent) return 'Waiting for the interviewer to join…';
-    return { listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking', initializing: 'Getting ready', idle: 'Listening' }[state as string] ?? state;
-  }, [connection, agent, state]);
+  const lastRiley = [...turns].reverse().find((t) => t.speaker === 'INTERVIEWER');
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-      <div className="space-y-4">
-        <Card>
-          <div className="mb-2 flex items-center justify-between">
-            <Badge tone="info">{TYPE_LABEL[session.interviewType]}</Badge>
-            <span className="tabular text-sm text-ink-2" aria-label="Time remaining">
-              {clock(remaining)} left
-            </span>
-          </div>
-          <h1 className="text-lg font-semibold">{session.role}</h1>
-          {session.company && <p className="text-sm text-ink-2">{session.company}</p>}
-
-          <div className="my-6 flex h-28 items-center justify-center rounded-xl bg-surface-2 [--lk-va-bar-width:18px] [--lk-va-bar-gap:8px] [--lk-fg:var(--accent)]">
-            {audioTrack ? (
-              <BarVisualizer state={state} trackRef={audioTrack} barCount={5} className="h-20 w-48" />
-            ) : (
-              <Spinner />
+    <div className="flex h-dvh flex-col bg-page">
+      {/* Top bar */}
+      <header className="relative flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6">
+        <Link href="/dashboard" aria-label="RileyHire dashboard">
+          <LogoMark size={28} />
+        </Link>
+        <div className="min-w-0 border-l border-line pl-3">
+          <p className="truncate text-sm font-semibold text-ink">
+            {session.role}
+            {session.company && <span className="font-normal text-ink-3"> at {session.company}</span>}
+          </p>
+          <p className="text-xs text-ink-3">{TYPE_LABEL[session.interviewType]} interview</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <span className="hidden sm:inline-flex">
+            <Badge tone={conn.tone}>{conn.label}</Badge>
+          </span>
+          <span
+            className={cx(
+              'tabular rounded-lg px-2.5 py-1 text-sm font-medium',
+              remaining < 60_000 ? 'bg-warn-soft text-warn' : 'bg-surface-2 text-ink',
             )}
+            aria-label="Time remaining"
+          >
+            {clock(remaining)}
+          </span>
+          <Button variant="danger" size="sm" icon={PhoneOff} loading={ending} onClick={() => void end()}>
+            <span className="hidden sm:inline">End interview</span>
+            <span className="sm:hidden">End</span>
+          </Button>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-transparent" aria-hidden>
+          <div className="h-full bg-accent transition-[width] duration-1000 ease-linear" style={{ width: `${progress * 100}%` }} />
+        </div>
+      </header>
+
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_420px]">
+        {/* Stage */}
+        <section className="relative flex min-h-0 flex-col items-center justify-center overflow-hidden px-6 py-8">
+          <div className="bg-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(circle_at_center,black,transparent_60%)]" />
+          <div className="relative flex flex-col items-center">
+            <RileyOrb state={orbState} volume={rileyVolume} />
+            <p className="mt-2 text-base font-medium text-ink" aria-live="polite">
+              {STATE_TEXT[orbState]}
+            </p>
+            <p className="mt-1 h-5 text-sm text-ink-3">
+              {orbState === 'listening' || orbState === 'idle' ? 'Take your time. Pauses are fine.' : ''}
+            </p>
+
+            <div className="mt-6 min-h-[72px] w-full max-w-xl text-center">
+              {caption ? (
+                <p className="text-lg leading-relaxed text-ink">
+                  {caption}
+                  <span className="typing-dot ml-1 text-ink-3">●</span>
+                </p>
+              ) : lastRiley ? (
+                <p className="line-clamp-3 text-lg leading-relaxed text-ink-2">“{lastRiley.text}”</p>
+              ) : (
+                <p className="text-sm text-ink-3">Riley will greet you in a moment.</p>
+              )}
+            </div>
           </div>
-          <p className="text-center text-sm font-medium" aria-live="polite">
-            {status}
+
+          {/* Controls */}
+          <div className="relative mt-8 flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => void localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled)}
+              aria-pressed={isMicrophoneEnabled}
+              aria-label={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+              className={cx(
+                'relative grid h-14 w-14 place-items-center rounded-full border shadow-sm transition',
+                isMicrophoneEnabled ? 'border-line bg-surface text-ink hover:bg-surface-2' : 'border-transparent bg-critical-soft text-critical-text',
+              )}
+            >
+              {isMicrophoneEnabled && (
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-full ring-2 ring-accent transition-opacity"
+                  style={{ opacity: Math.min(1, micVolume * 4) }}
+                />
+              )}
+              {isMicrophoneEnabled ? <Mic className="h-5 w-5" aria-hidden /> : <MicOff className="h-5 w-5" aria-hidden />}
+            </button>
+            <button
+              type="button"
+              onClick={() => void end()}
+              disabled={ending}
+              aria-label="End interview"
+              className="grid h-14 w-14 place-items-center rounded-full bg-critical text-white shadow-sm transition hover:brightness-110 disabled:opacity-60"
+            >
+              <PhoneOff className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+          <p className="relative mt-4 flex items-center gap-1.5 text-xs text-ink-3">
+            <Headphones className="h-3.5 w-3.5" aria-hidden /> Headphones recommended · you can interrupt Riley at any time
           </p>
 
-          <div className="mt-6 flex items-center justify-center gap-3">
-            <TrackToggle source={Track.Source.Microphone} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm">
-              Microphone
-            </TrackToggle>
-            <Button variant="danger" disabled={ending} onClick={() => void end()}>
-              {ending ? 'Ending…' : 'End interview'}
-            </Button>
-          </div>
-          <StartAudio label="Click to enable audio" className="mt-3 w-full rounded-lg bg-accent px-4 py-2 text-sm text-accent-ink" />
-        </Card>
-        <Card title="Tips">
-          <ul className="list-disc space-y-1 pl-4 text-sm text-ink-2">
-            <li>Speak naturally; you can interrupt the interviewer at any time.</li>
-            <li>Think aloud. Pauses are fine, the interviewer waits for you to finish.</li>
-            <li>Your scorecard is ready a few seconds after you end.</li>
-          </ul>
-        </Card>
-      </div>
+          <StartAudio
+            label="Enable audio"
+            className="absolute bottom-6 left-1/2 inline-flex h-10 -translate-x-1/2 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-ink shadow-lg"
+          />
+        </section>
 
-      <Card
-        title="Live transcript"
-        action={
-          <span className="flex flex-wrap gap-3 text-xs text-ink-2">
-            {STAGE_LEGEND.map((s) => (
-              <span key={s.key} className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-sm" style={{ background: s.color }} />
-                {s.label}
-              </span>
+        {/* Transcript */}
+        <aside className="flex min-h-0 flex-col border-t border-line bg-surface lg:border-l lg:border-t-0">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-ink">Live transcript</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-ink-3">
+              <Volume2 className="h-3.5 w-3.5" aria-hidden /> {turns.length} turns
+            </span>
+          </div>
+          <div className="max-h-[40vh] min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 lg:max-h-none">
+            {turns.length === 0 && !caption && <p className="text-sm text-ink-3">The conversation appears here as you talk.</p>}
+            {turns.map((t) => (
+              <TranscriptTurn key={t.index} turn={t} live />
             ))}
-          </span>
-        }
-      >
-        <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
-          {turns.length === 0 && !caption && <p className="text-sm text-ink-2">The transcript appears here as you talk.</p>}
-          {turns.map((t) => (
-            <TranscriptTurn key={t.index} turn={t} />
-          ))}
-          {caption && (
-            <div className="text-sm text-ink-2 italic">
-              <span className="font-medium not-italic">You</span> {caption}
-            </div>
-          )}
-          <div ref={bottom} />
-        </div>
-      </Card>
+            {caption && (
+              <div className="flex gap-3 opacity-70">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-3 text-[11px] font-semibold text-ink-2">
+                  You
+                </span>
+                <p className="pt-1 text-sm italic text-ink-2">{caption}</p>
+              </div>
+            )}
+            <div ref={bottom} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -46,3 +46,19 @@ export function score(v: number | null | undefined): string {
 
 export const statusTone = (s: SessionStatus) =>
   s === 'COMPLETED' ? 'good' : s === 'ABANDONED' ? 'bad' : s === 'ENDING' ? 'info' : 'warn';
+
+export const statusLabel = (s: SessionStatus) =>
+  ({ ACTIVE: 'In progress', ENDING: 'Scoring', COMPLETED: 'Completed', ABANDONED: 'Ended early' })[s];
+
+/** Wall-clock length of a session, e.g. "12m 40s". */
+export function duration(startIso: string, endIso: string | null): string {
+  if (!endIso) return '—';
+  const s = Math.max(0, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+}
+
+/** A plain-language band for an overall score (derived from the number, never from the model). */
+export function scoreBand(v: number | null | undefined): string {
+  if (v == null) return '';
+  return v >= 80 ? 'Strong' : v >= 65 ? 'Solid' : v >= 50 ? 'Developing' : 'Needs work';
+}
