@@ -1,0 +1,250 @@
+// Postgres holds everything relational: who the user is, what they uploaded,
+// what was said in each session, how fast each turn was, and how it was scored.
+// Vectors live in Qdrant, not here.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+  runtime      = "nodejs"
+  // Emit `.js` relative imports so `tsc` (module: nodenext) compiles the client as-is.
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentKind {
+  RESUME
+  JOB_DESCRIPTION
+  NOTES
+}
+
+enum IngestStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum InterviewType {
+  BEHAVIORAL
+  DSA_DISCUSSION
+  PROJECT_DEEP_DIVE
+}
+
+enum RoleTrack {
+  SOFTWARE
+  AI_ML
+  DATA
+}
+
+enum PipelineKind {
+  CASCADE
+  SPEECH_TO_SPEECH
+}
+
+/// ACTIVE -> ENDING (scoring queued) -> COMPLETED; ACTIVE|ENDING -> ABANDONED.
+enum SessionStatus {
+  ACTIVE
+  ENDING
+  COMPLETED
+  ABANDONED
+}
+
+enum Speaker {
+  USER
+  INTERVIEWER
+}
+
+enum EvalKind {
+  RETRIEVAL
+  PIPELINE
+  JUDGE
+}
+
+model User {
+  id            String             @id @default(cuid())
+  email         String             @unique
+  passwordHash  String
+  /// Audio is never stored unless the user opts in; transcripts are kept by default.
+  retainAudio   Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  documents     Document[]
+  sessions      InterviewSession[]
+  targets       InterviewTarget[]
+  refreshTokens RefreshToken[]
+  evalRuns      EvalRun[]
+}
+
+/// Refresh tokens are stored hashed and rotated on every use. Reusing a rotated
+/// token revokes its whole family (token theft detection).
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId   String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+/// What the user is preparing for: role, company and interview type.
+model InterviewTarget {
+  id            String             @id @default(cuid())
+  userId        String
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role          String
+  company       String?
+  track         RoleTrack
+  interviewType InterviewType
+  createdAt     DateTime           @default(now())
+  documents     Document[]
+  sessions      InterviewSession[]
+
+  @@index([userId, createdAt])
+}
+
+model Document {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetId    String?
+  target      InterviewTarget? @relation(fields: [targetId], references: [id], onDelete: SetNull)
+  kind        DocumentKind
+  filename    String
+  mimeType    String
+  sizeBytes   Int
+  /// Key in the file store; raw documents are never logged.
+  storageKey  String
+  /// sha256 of the extracted text; re-ingesting identical content is a no-op.
+  contentHash String?
+  status      IngestStatus     @default(PENDING)
+  chunkCount  Int              @default(0)
+  error       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([userId, kind])
+}
+
+model InterviewSession {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetId      String?
+  target        InterviewTarget? @relation(fields: [targetId], references: [id], onDelete: SetNull)
+  role          String
+  company       String?
+  interviewType InterviewType
+  track         RoleTrack
+  pipeline      PipelineKind     @default(CASCADE)
+  status        SessionStatus    @default(ACTIVE)
+  livekitRoom   String           @unique
+  timeLimitSec  Int              @default(900)
+  /// W3C trace id shared by the API and the agent for this session.
+  traceId       String?
+  evalRunId     String?
+  evalRun       EvalRun?         @relation(fields: [evalRunId], references: [id], onDelete: SetNull)
+  endReason     String?
+  startedAt     DateTime         @default(now())
+  endedAt       DateTime?
+  turns         Turn[]
+  scorecard     Scorecard?
+
+  @@index([userId, startedAt])
+  @@index([status, startedAt])
+  @@index([evalRunId])
+}
+
+model Turn {
+  id          String           @id @default(cuid())
+  sessionId   String
+  session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  index       Int
+  speaker     Speaker
+  text        String
+  /// Milliseconds since the session started.
+  startedAtMs Int
+  endedAtMs   Int?
+  questionId  String?
+  createdAt   DateTime         @default(now())
+  metric      TurnMetric?
+  retrievals  RetrievalLog[]
+
+  /// The agent may retry an event; the API upserts on this key instead of duplicating.
+  @@unique([sessionId, index])
+}
+
+/// One-to-one with Turn so latency analytics scan a narrow table.
+model TurnMetric {
+  id              String  @id @default(cuid())
+  turnId          String  @unique
+  turn            Turn    @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  sttMs           Int
+  retrievalMs     Int?
+  llmFirstTokenMs Int
+  ttsFirstAudioMs Int
+  endToEndMs      Int
+  bargeIn         Boolean @default(false)
+  llmInputTokens  Int?
+  llmOutputTokens Int?
+  sttAudioMs      Int?
+  ttsCharacters   Int?
+}
+
+/// Which chunks were retrieved for a turn; powers RAG evaluation with no extra logging code.
+model RetrievalLog {
+  id         String   @id @default(cuid())
+  turnId     String
+  turn       Turn     @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  collection String
+  mode       String   @default("dense")
+  query      String
+  chunkIds   String[]
+  scores     Float[]
+  latencyMs  Int
+  timedOut   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([turnId])
+}
+
+model Scorecard {
+  id              String           @id @default(cuid())
+  sessionId       String           @unique
+  session         InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  /// 0-100, computed from the rubric dimension scores (never taken from the LLM directly).
+  overall         Float
+  /// Json while the rubric dimensions are still changing; promote to columns once stable.
+  rubric          Json
+  strengths       String[]
+  improvements    String[]
+  judgeModel      String
+  fillerWordCount Int              @default(0)
+  wordsPerMinute  Float?
+  createdAt       DateTime         @default(now())
+}
+
+/// An evaluation run: a retrieval benchmark, a scripted pipeline replay, or a judge-agreement check.
+model EvalRun {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      EvalKind
+  label     String
+  pipeline  PipelineKind?
+  config    Json
+  results   Json?
+  createdAt DateTime           @default(now())
+  sessions  InterviewSession[]
+
+  @@index([userId, kind, createdAt])
+}

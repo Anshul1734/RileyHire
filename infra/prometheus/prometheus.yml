@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  # API: HTTP latency, per-stage voice-turn latency (recorded when agent events arrive),
+  # retrieval latency, LLM tokens, agent events, session transitions.
+  - job_name: vic-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:4000"]
+        labels: { role: api }
+  # Worker: queue depth and job outcomes for ingestion, scoring and maintenance.
+  - job_name: vic-worker
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["worker:4001"]
+        labels: { role: worker }

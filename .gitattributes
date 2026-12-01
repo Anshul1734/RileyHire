@@ -1,0 +1,7 @@
+# Keep LF everywhere so Dockerfiles, shell steps and CI behave the same on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.docx binary
+*.pdf binary
+*.wav binary

@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "events": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "turn"
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "speaker": {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "INTERVIEWER"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "startedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "endedAtMs": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "metrics": {
+                "type": "object",
+                "properties": {
+                  "sttMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  "retrievalMs": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 86400000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "llmFirstTokenMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  "ttsFirstAudioMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  "endToEndMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  "bargeIn": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sttMs",
+                  "llmFirstTokenMs",
+                  "ttsFirstAudioMs",
+                  "endToEndMs"
+                ]
+              },
+              "usage": {
+                "type": "object",
+                "properties": {
+                  "llmInputTokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "llmOutputTokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "sttAudioMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400000
+                  },
+                  "ttsCharacters": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              "questionId": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "type",
+              "sessionId",
+              "index",
+              "speaker",
+              "text",
+              "startedAtMs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "caption"
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "speaker": {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "INTERVIEWER"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "final": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "sessionId",
+              "speaker",
+              "text",
+              "final"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "agent_state"
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "initializing",
+                  "listening",
+                  "thinking",
+                  "speaking"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "sessionId",
+              "state"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "session_end"
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "time_limit",
+                  "user_left",
+                  "error"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "type",
+              "sessionId",
+              "reason"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "events"
+  ]
+}

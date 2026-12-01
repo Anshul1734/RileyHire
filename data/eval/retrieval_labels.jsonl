@@ -1,0 +1,52 @@
+{"id": "uc01", "query": "how did you stop duplicate payments showing up in the ledger", "collection": "user_context", "relevantContains": ["unique constraint", "idempotent payment-webhook consumer"]}
+{"id": "uc02", "query": "why not rely on Kafka transactions for exactly-once processing", "collection": "user_context", "relevantContains": ["Kafka transactions"]}
+{"id": "uc03", "query": "what happened to on-call pages after the webhook fix", "collection": "user_context", "relevantContains": ["on-call pages"]}
+{"id": "uc04", "query": "how much did moving sessions to Redis improve login latency", "collection": "user_context", "relevantContains": ["180 ms to 40 ms"]}
+{"id": "uc05", "query": "what if Redis restarts and sessions are lost", "collection": "user_context", "relevantContains": ["AOF persistence"]}
+{"id": "uc06", "query": "how did you benchmark the session store change", "collection": "user_context", "relevantContains": ["benchmark with k6", "load tests with k6"]}
+{"id": "uc07", "query": "correlating logs across services during incidents", "collection": "user_context", "relevantContains": ["could not be correlated", "OpenTelemetry tracing across three services"]}
+{"id": "uc08", "query": "propagating trace context through Kafka consumers", "collection": "user_context", "relevantContains": ["Kafka message headers", "traceparent header"]}
+{"id": "uc09", "query": "how long did it take to diagnose incidents before and after tracing", "collection": "user_context", "relevantContains": ["45 minutes to 15 minutes", "from 45 to 15 minutes"]}
+{"id": "uc10", "query": "search for Hindi English code-mixed queries", "collection": "user_context", "relevantContains": ["code-mixed"]}
+{"id": "uc11", "query": "fine-tuning an embedding model with contrastive loss and hard negatives", "collection": "user_context", "relevantContains": ["contrastive loss"]}
+{"id": "uc12", "query": "recall improvement from fine-tuning the embedding model", "collection": "user_context", "relevantContains": ["0.61 to 0.74", "Recall@10 improved to 0.74"]}
+{"id": "uc13", "query": "comparing BM25 dense and hybrid retrieval", "collection": "user_context", "relevantContains": ["reciprocal rank fusion", "BM25, dense and hybrid"]}
+{"id": "uc14", "query": "reducing GPU inference cost for the model", "collection": "user_context", "relevantContains": ["38%"]}
+{"id": "uc15", "query": "how accurate were the bus arrival predictions", "collection": "user_context", "relevantContains": ["1.8 minutes"]}
+{"id": "uc16", "query": "scaling ingestion of GPS pings with batched writes", "collection": "user_context", "relevantContains": ["3,000 pings per second"]}
+{"id": "uc17", "query": "pushing live predictions to the browser", "collection": "user_context", "relevantContains": ["over WebSockets"]}
+{"id": "uc18", "query": "room booking algorithm using a heap", "collection": "user_context", "relevantContains": ["min-heap", "interval-scheduling"]}
+{"id": "uc19", "query": "how many students used the study group scheduler", "collection": "user_context", "relevantContains": ["400 students"]}
+{"id": "uc20", "query": "teaching assistant for the algorithms course", "collection": "user_context", "relevantContains": ["Teaching Assistant"]}
+{"id": "uc21", "query": "grading student code in sandboxed containers", "collection": "user_context", "relevantContains": ["autograder"]}
+{"id": "uc22", "query": "open source contribution to a vector search library", "collection": "user_context", "relevantContains": ["HNSW"]}
+{"id": "uc23", "query": "how much faster did filtered search get", "collection": "user_context", "relevantContains": ["22%"]}
+{"id": "uc24", "query": "degree university and CGPA", "collection": "user_context", "relevantContains": ["CGPA"]}
+{"id": "uc25", "query": "which programming languages do you use", "collection": "user_context", "relevantContains": ["Languages: Go, Python"]}
+{"id": "uc26", "query": "hackathon result", "collection": "user_context", "relevantContains": ["hackathon"]}
+{"id": "uc27", "query": "competitive programming rating", "collection": "user_context", "relevantContains": ["Codeforces"]}
+{"id": "uc28", "query": "load testing found a database connection pool problem", "collection": "user_context", "relevantContains": ["connection-pool bottleneck"]}
+{"id": "uc29", "query": "what does the platform team at the company build", "collection": "user_context", "relevantContains": ["Platform team builds"]}
+{"id": "uc30", "query": "requirements for the backend engineer role", "collection": "user_context", "relevantContains": ["data structures, algorithms and distributed systems"]}
+{"id": "uc31", "query": "nice to have observability tools for the job", "collection": "user_context", "relevantContains": ["Prometheus or Grafana"]}
+{"id": "uc32", "query": "will the role involve owning services and on-call", "collection": "user_context", "relevantContains": ["Own services end to end"]}
+{"id": "qb01", "query": "disagreement with a coworker about a technical choice", "collection": "question_bank", "relevantIds": ["bh-001"]}
+{"id": "qb02", "query": "a project that failed", "collection": "question_bank", "relevantIds": ["bh-002"]}
+{"id": "qb03", "query": "learning an unfamiliar technology under a deadline", "collection": "question_bank", "relevantIds": ["bh-003"]}
+{"id": "qb04", "query": "handling a production outage", "collection": "question_bank", "relevantIds": ["bh-005"]}
+{"id": "qb05", "query": "receiving negative feedback from your manager", "collection": "question_bank", "relevantIds": ["bh-006"]}
+{"id": "qb06", "query": "juggling several urgent priorities", "collection": "question_bank", "relevantIds": ["bh-018"]}
+{"id": "qb07", "query": "find two numbers in an array that sum to a target", "collection": "question_bank", "relevantIds": ["ds-001"]}
+{"id": "qb08", "query": "detect a loop in a linked list", "collection": "question_bank", "relevantIds": ["ds-002"]}
+{"id": "qb09", "query": "design a least recently used cache", "collection": "question_bank", "relevantIds": ["ds-003"]}
+{"id": "qb10", "query": "median of a stream of numbers", "collection": "question_bank", "relevantIds": ["ds-006"]}
+{"id": "qb11", "query": "minimum number of meeting rooms", "collection": "question_bank", "relevantIds": ["ds-016"]}
+{"id": "qb12", "query": "uniform random sample from an unbounded stream", "collection": "question_bank", "relevantIds": ["ds-021"]}
+{"id": "qb13", "query": "SQL query for each customer's second latest order", "collection": "question_bank", "relevantIds": ["ds-022"]}
+{"id": "qb14", "query": "edit distance between two words", "collection": "question_bank", "relevantIds": ["ds-030"]}
+{"id": "qb15", "query": "limit requests per user per minute", "collection": "question_bank", "relevantIds": ["ds-026"]}
+{"id": "qb16", "query": "walk me through your system architecture", "collection": "question_bank", "relevantIds": ["pd-001"]}
+{"id": "qb17", "query": "handling data drift after deploying a model", "collection": "question_bank", "relevantIds": ["pd-016"]}
+{"id": "qb18", "query": "evaluating the quality of LLM or RAG outputs", "collection": "question_bank", "relevantIds": ["pd-017"]}
+{"id": "qb19", "query": "designing an A/B experiment", "collection": "question_bank", "relevantIds": ["pd-022"]}
+{"id": "qb20", "query": "cache invalidation strategy in your project", "collection": "question_bank", "relevantIds": ["pd-009"]}

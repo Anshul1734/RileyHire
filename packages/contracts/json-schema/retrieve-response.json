@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "collection": {
+                "type": "string",
+                "enum": [
+                  "question_bank",
+                  "user_context",
+                  "session_memory"
+                ]
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "RESUME",
+                  "JOB_DESCRIPTION",
+                  "NOTES"
+                ]
+              },
+              "section": {
+                "type": "string"
+              },
+              "questionId": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "sessionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "score",
+          "source"
+        ]
+      }
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "dense",
+        "hybrid",
+        "hybrid_rerank"
+      ]
+    },
+    "latencyMs": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "timedOut": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "chunks",
+    "mode",
+    "latencyMs",
+    "timedOut"
+  ]
+}

@@ -1,0 +1,32 @@
+# dependencies and builds
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+apps/api/src/generated/
+
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# local data, caches, secrets
+.env
+.env.*
+!.env.example
+.data/
+.cache/
+.event-spill/
+eval/.cache/
+eval/results/*.jsonl
+eval/results/replay-*.json
+coverage/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db

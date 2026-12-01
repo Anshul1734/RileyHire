@@ -1,0 +1,12 @@
+# Local LiveKit server. Keys come from LIVEKIT_KEYS in docker-compose.yml.
+# node_ip 127.0.0.1 works because the agent shares this container's network
+# namespace and the browser reaches it through the published ports. On a VPS,
+# set node_ip to the public IP (or use_external_ip: true), or use LiveKit Cloud.
+port: 7880
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: false
+  node_ip: 127.0.0.1
+logging:
+  level: info

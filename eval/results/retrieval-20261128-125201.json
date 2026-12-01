@@ -1,0 +1,93 @@
+{
+  "labels": 52,
+  "k": 5,
+  "setup": "Windows 11 laptop; API, Postgres, Redis and Qdrant 1.20.2 on localhost; local Xenova/all-MiniLM-L6-v2 (q8 ONNX) embeddings; heuristic reranker (no LLM key)",
+  "config": {
+    "embeddingProvider": "local:Xenova/all-MiniLM-L6-v2",
+    "dimensions": 384,
+    "defaultMode": "dense",
+    "timeoutMs": 350,
+    "rerankBackend": "heuristic"
+  },
+  "measuredAt": "2026-11-28 12:52",
+  "modes": [
+    {
+      "mode": "dense",
+      "queries": 52,
+      "recallAtK": {
+        "1": 0.904,
+        "3": 0.942,
+        "5": 0.981
+      },
+      "mrr": 0.932,
+      "latencyP50Ms": 5.0,
+      "latencyP95Ms": 5.449999999999996,
+      "byCollection": {
+        "user_context": {
+          "recallAt1": 0.875,
+          "recallAt5": 1.0,
+          "mrr": 0.92
+        },
+        "question_bank": {
+          "recallAt1": 0.95,
+          "recallAt5": 0.95,
+          "mrr": 0.95
+        }
+      },
+      "misses": [
+        "qb04"
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "queries": 52,
+      "recallAtK": {
+        "1": 0.904,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.946,
+      "latencyP50Ms": 6.0,
+      "latencyP95Ms": 7.449999999999996,
+      "byCollection": {
+        "user_context": {
+          "recallAt1": 0.906,
+          "recallAt5": 1.0,
+          "mrr": 0.948
+        },
+        "question_bank": {
+          "recallAt1": 0.9,
+          "recallAt5": 1.0,
+          "mrr": 0.942
+        }
+      },
+      "misses": []
+    },
+    {
+      "mode": "hybrid_rerank",
+      "queries": 52,
+      "recallAtK": {
+        "1": 0.865,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.933,
+      "latencyP50Ms": 6.0,
+      "latencyP95Ms": 7.0,
+      "byCollection": {
+        "user_context": {
+          "recallAt1": 0.844,
+          "recallAt5": 1.0,
+          "mrr": 0.922
+        },
+        "question_bank": {
+          "recallAt1": 0.9,
+          "recallAt5": 1.0,
+          "mrr": 0.95
+        }
+      },
+      "misses": []
+    }
+  ],
+  "runId": "cmx0316qm0001n0vc5lre8pl2"
+}

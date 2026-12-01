@@ -1,0 +1,37 @@
+{
+  "name": "rileyhire",
+  "private": true,
+  "description": "RileyHire, a real-time voice mock-interview coach: LiveKit voice agent, NestJS + Prisma API, Qdrant RAG, LLM judge and an evaluation harness.",
+  "type": "module",
+  "workspaces": [
+    "packages/contracts",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build -w @vic/contracts && npm run build -w @vic/api && npm run build -w @vic/web",
+    "build:contracts": "npm run build -w @vic/contracts",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:integration": "npm run test:integration -w @vic/api",
+    "dev:api": "npm run start:dev -w @vic/api",
+    "dev:worker": "npm run start:worker -w @vic/api",
+    "dev:web": "npm run dev -w @vic/web",
+    "db:migrate": "npm run db:migrate -w @vic/api",
+    "db:seed": "npm run db:seed -w @vic/api",
+    "contracts:schema": "npm run schema -w @vic/contracts"
+  },
+  "allowScripts": {
+    "prisma": true,
+    "@prisma/engines": true,
+    "onnxruntime-node": true,
+    "msgpackr-extract": true,
+    "esbuild": true,
+    "protobufjs": true,
+    "ssh2": true
+  }
+}

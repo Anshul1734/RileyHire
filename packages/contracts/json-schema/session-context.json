@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "company": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "interviewType": {
+      "type": "string",
+      "enum": [
+        "BEHAVIORAL",
+        "DSA_DISCUSSION",
+        "PROJECT_DEEP_DIVE"
+      ]
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "SOFTWARE",
+        "AI_ML",
+        "DATA"
+      ]
+    },
+    "pipeline": {
+      "type": "string",
+      "enum": [
+        "CASCADE",
+        "SPEECH_TO_SPEECH"
+      ]
+    },
+    "timeLimitSec": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "targetMainQuestions": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "resumeHighlights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "collection": {
+                "type": "string",
+                "enum": [
+                  "question_bank",
+                  "user_context",
+                  "session_memory"
+                ]
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "RESUME",
+                  "JOB_DESCRIPTION",
+                  "NOTES"
+                ]
+              },
+              "section": {
+                "type": "string"
+              },
+              "questionId": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "sessionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "score",
+          "source"
+        ]
+      }
+    },
+    "jobDescriptionHighlights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "collection": {
+                "type": "string",
+                "enum": [
+                  "question_bank",
+                  "user_context",
+                  "session_memory"
+                ]
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "RESUME",
+                  "JOB_DESCRIPTION",
+                  "NOTES"
+                ]
+              },
+              "section": {
+                "type": "string"
+              },
+              "questionId": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "sessionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "collection"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "score",
+          "source"
+        ]
+      }
+    },
+    "weakAreas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "openingQuestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ]
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "topic",
+          "difficulty",
+          "followUps"
+        ]
+      }
+    },
+    "state": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "nextTurnIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "phase": {
+              "type": "string",
+              "enum": [
+                "opening",
+                "main",
+                "closing",
+                "ended"
+              ]
+            },
+            "askedQuestionIds": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "mainQuestionsAsked": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "topicsCovered": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "startedAtEpochMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consecutiveFailures": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "nextTurnIndex",
+            "phase",
+            "askedQuestionIds",
+            "mainQuestionsAsked",
+            "topicsCovered",
+            "startedAtEpochMs"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "userHash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sessionId",
+    "role",
+    "company",
+    "interviewType",
+    "track",
+    "pipeline",
+    "timeLimitSec",
+    "targetMainQuestions",
+    "resumeHighlights",
+    "jobDescriptionHighlights",
+    "weakAreas",
+    "openingQuestions",
+    "state",
+    "traceparent",
+    "userHash"
+  ]
+}

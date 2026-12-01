@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "s01",
+      "description": "clean behavioral answers",
+      "interviewType": "BEHAVIORAL",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "During my internship a teammate wanted to keep sessions in Postgres. I wrote a k6 benchmark that showed Redis cut p95 login latency from 180 to 40 milliseconds, so we moved sessions to Redis behind a feature flag and kept Postgres as a fallback for one release."
+        },
+        {
+          "kind": "answer",
+          "text": "Finance found duplicate ledger entries that nobody owned. I traced them to webhook retries, added an idempotency key with a unique constraint in the same transaction as the ledger write, and duplicates went to zero over eight weeks."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions from me, thank you."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s02",
+      "description": "mid-answer 1.5 s pause",
+      "interviewType": "BEHAVIORAL",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "Our first arrival-time model for the transit tracker was late because I underestimated data cleaning. I shipped a simpler schedule-based version first, then the gradient-boosted model, and now I prototype the data pipeline before committing to a date.",
+          "pauses": [
+            {
+              "afterWord": 14,
+              "ms": 1500
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "I had two weeks to learn OpenTelemetry. I instrumented one service end to end first, then wrote a wrapper to carry trace context through Kafka headers, and mean time to diagnose incidents dropped from forty-five to fifteen minutes."
+        },
+        {
+          "kind": "answer",
+          "text": "No, that's all. Thanks."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s03",
+      "description": "barge-in on the first question",
+      "interviewType": "BEHAVIORAL",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "interrupt",
+          "text": "Sorry, could you repeat that question?",
+          "afterAgentSpeechMs": 1200
+        },
+        {
+          "kind": "answer",
+          "text": "During my internship a teammate wanted to keep sessions in Postgres. I wrote a k6 benchmark that showed Redis cut p95 login latency from 180 to 40 milliseconds, so we moved sessions to Redis behind a feature flag and kept Postgres as a fallback for one release."
+        },
+        {
+          "kind": "answer",
+          "text": "My mentor said my design docs buried the decision. Now I start every doc with the recommendation and the trade-offs, and reviews got noticeably faster."
+        },
+        {
+          "kind": "answer",
+          "text": "Nothing else, thank you."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s04",
+      "description": "long pause and a late barge-in",
+      "interviewType": "BEHAVIORAL",
+      "track": "AI_ML",
+      "role": "Machine Learning Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "I had two weeks to learn OpenTelemetry. I instrumented one service end to end first, then wrote a wrapper to carry trace context through Kafka headers, and mean time to diagnose incidents dropped from forty-five to fifteen minutes.",
+          "pauses": [
+            {
+              "afterWord": 20,
+              "ms": 2000
+            }
+          ]
+        },
+        {
+          "kind": "interrupt",
+          "text": "Actually, let me add one thing.",
+          "afterAgentSpeechMs": 2000
+        },
+        {
+          "kind": "answer",
+          "text": "We also wrote a runbook so on-call engineers could use the traces."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions, thanks."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s05",
+      "description": "short mid-answer pause",
+      "interviewType": "BEHAVIORAL",
+      "track": "DATA",
+      "role": "Data Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "Finance found duplicate ledger entries that nobody owned. I traced them to webhook retries, added an idempotency key with a unique constraint in the same transaction as the ledger write, and duplicates went to zero over eight weeks."
+        },
+        {
+          "kind": "answer",
+          "text": "Our first arrival-time model for the transit tracker was late because I underestimated data cleaning. I shipped a simpler schedule-based version first, then the gradient-boosted model, and now I prototype the data pipeline before committing to a date.",
+          "pauses": [
+            {
+              "afterWord": 10,
+              "ms": 1200
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "That's all from me."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s06",
+      "description": "weak, filler-heavy answer",
+      "interviewType": "BEHAVIORAL",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "Um, I guess, like, I helped a teammate once."
+        },
+        {
+          "kind": "answer",
+          "text": "My mentor said my design docs buried the decision. Now I start every doc with the recommendation and the trade-offs, and reviews got noticeably faster."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s07",
+      "description": "clean DSA discussion",
+      "interviewType": "DSA_DISCUSSION",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "I'd start with the brute force that checks every pair, which is n squared. Then I'd use a hash map from value to index: for each number I check whether target minus it is already in the map. That's linear time and linear space. Edge cases are duplicates and no solution."
+        },
+        {
+          "kind": "answer",
+          "text": "I'd combine a hash map with a doubly linked list. The map gives constant-time lookup of the node, the list keeps recency order, so get moves the node to the front and put evicts from the tail when we're over capacity. Both operations are O of one."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions, thanks."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s08",
+      "description": "thinking pause mid-explanation",
+      "interviewType": "DSA_DISCUSSION",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "I'd keep two heaps: a max heap for the lower half and a min heap for the upper half, and rebalance so their sizes differ by at most one. Insert is log n and reading the median is constant time.",
+          "pauses": [
+            {
+              "afterWord": 16,
+              "ms": 1800
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "Sort the meetings by start time, then keep a min heap of end times. For each meeting, if the earliest ending room is free I reuse it, otherwise I add a room. The heap size at the end is the answer, n log n overall."
+        },
+        {
+          "kind": "answer",
+          "text": "No, thank you."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s09",
+      "description": "clarifying barge-in",
+      "interviewType": "DSA_DISCUSSION",
+      "track": "AI_ML",
+      "role": "Machine Learning Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "interrupt",
+          "text": "Can I ask a clarifying question first? Is the input sorted?",
+          "afterAgentSpeechMs": 1500
+        },
+        {
+          "kind": "answer",
+          "text": "I'd start with the brute force that checks every pair, which is n squared. Then I'd use a hash map from value to index: for each number I check whether target minus it is already in the map. That's linear time and linear space. Edge cases are duplicates and no solution."
+        },
+        {
+          "kind": "answer",
+          "text": "No more questions."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s10",
+      "description": "self-correction barge-in",
+      "interviewType": "DSA_DISCUSSION",
+      "track": "DATA",
+      "role": "Data Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "Sort the meetings by start time, then keep a min heap of end times. For each meeting, if the earliest ending room is free I reuse it, otherwise I add a room. The heap size at the end is the answer, n log n overall."
+        },
+        {
+          "kind": "interrupt",
+          "text": "Sorry, I want to correct my complexity: it's n log n because of the sort.",
+          "afterAgentSpeechMs": 1000
+        },
+        {
+          "kind": "answer",
+          "text": "That's all."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s11",
+      "description": "two pauses in one answer",
+      "interviewType": "DSA_DISCUSSION",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "I'd combine a hash map with a doubly linked list. The map gives constant-time lookup of the node, the list keeps recency order, so get moves the node to the front and put evicts from the tail when we're over capacity. Both operations are O of one.",
+          "pauses": [
+            {
+              "afterWord": 8,
+              "ms": 1500
+            },
+            {
+              "afterWord": 30,
+              "ms": 1200
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "I'd keep two heaps: a max heap for the lower half and a min heap for the upper half, and rebalance so their sizes differ by at most one. Insert is log n and reading the median is constant time."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s12",
+      "description": "clean project deep-dive",
+      "interviewType": "PROJECT_DEEP_DIVE",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "The transit tracker streams GPS pings from six hundred buses through Kafka into TimescaleDB. A gradient-boosted model predicts arrival times and a small service pushes predictions to browsers over WebSockets."
+        },
+        {
+          "kind": "answer",
+          "text": "I chose TimescaleDB over a plain Postgres table because queries are always time-windowed, and continuous aggregates made segment-speed features cheap. The trade-off is one more extension to operate."
+        },
+        {
+          "kind": "answer",
+          "text": "The first version wrote every ping individually and fell over at eight hundred pings per second. Batching into five-hundred-row inserts let one four-core VM handle three thousand pings per second."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions, thanks."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s13",
+      "description": "deep-dive with a pause",
+      "interviewType": "PROJECT_DEEP_DIVE",
+      "track": "AI_ML",
+      "role": "Machine Learning Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "The transit tracker streams GPS pings from six hundred buses through Kafka into TimescaleDB. A gradient-boosted model predicts arrival times and a small service pushes predictions to browsers over WebSockets.",
+          "pauses": [
+            {
+              "afterWord": 12,
+              "ms": 1500
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "On a held-out month the model's mean absolute error was one point eight minutes versus three point one for the printed schedule."
+        },
+        {
+          "kind": "answer",
+          "text": "Nothing else."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s14",
+      "description": "barge-in during the opening question",
+      "interviewType": "PROJECT_DEEP_DIVE",
+      "track": "DATA",
+      "role": "Data Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "interrupt",
+          "text": "Which project would you like me to talk about?",
+          "afterAgentSpeechMs": 1200
+        },
+        {
+          "kind": "answer",
+          "text": "The transit tracker streams GPS pings from six hundred buses through Kafka into TimescaleDB. A gradient-boosted model predicts arrival times and a small service pushes predictions to browsers over WebSockets."
+        },
+        {
+          "kind": "answer",
+          "text": "The first version wrote every ping individually and fell over at eight hundred pings per second. Batching into five-hundred-row inserts let one four-core VM handle three thousand pings per second."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s15",
+      "description": "barge-in mid-follow-up",
+      "interviewType": "PROJECT_DEEP_DIVE",
+      "track": "SOFTWARE",
+      "role": "Backend Software Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "I chose TimescaleDB over a plain Postgres table because queries are always time-windowed, and continuous aggregates made segment-speed features cheap. The trade-off is one more extension to operate."
+        },
+        {
+          "kind": "interrupt",
+          "text": "Let me give you the numbers.",
+          "afterAgentSpeechMs": 1500
+        },
+        {
+          "kind": "answer",
+          "text": "On a held-out month the model's mean absolute error was one point eight minutes versus three point one for the printed schedule."
+        },
+        {
+          "kind": "answer",
+          "text": "That's all, thank you."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "s16",
+      "description": "2 s pause in a technical answer",
+      "interviewType": "PROJECT_DEEP_DIVE",
+      "track": "AI_ML",
+      "role": "Machine Learning Engineer",
+      "timeLimitMin": 6,
+      "steps": [
+        {
+          "kind": "answer",
+          "text": "Hi, I'm Alex, a final-year computer science student. I interned at Northwind Payments on backend systems and did retrieval research at our campus AI lab."
+        },
+        {
+          "kind": "answer",
+          "text": "The first version wrote every ping individually and fell over at eight hundred pings per second. Batching into five-hundred-row inserts let one four-core VM handle three thousand pings per second.",
+          "pauses": [
+            {
+              "afterWord": 18,
+              "ms": 2000
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "text": "I chose TimescaleDB over a plain Postgres table because queries are always time-windowed, and continuous aggregates made segment-speed features cheap. The trade-off is one more extension to operate."
+        },
+        {
+          "kind": "answer",
+          "text": "No questions from me."
+        }
+      ],
+      "expect": {
+        "minMainQuestions": 2,
+        "status": "COMPLETED"
+      }
+    }
+  ]
+}

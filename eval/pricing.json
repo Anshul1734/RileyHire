@@ -1,0 +1,15 @@
+{
+  "_comment": "Unit prices for cost per session: LLM in USD per million tokens, STT per audio minute, TTS per million characters. The CASCADE LLM default is the claude-opus-5-5 list price (Nov 2026); STT, TTS and the speech-to-speech model are left at 0 - fill in your providers' current prices before reporting cost.",
+  "CASCADE": {
+    "llm_input_per_mtok": 4.0,
+    "llm_output_per_mtok": 20.0,
+    "stt_per_minute": 0.0,
+    "tts_per_mchar": 0.0
+  },
+  "SPEECH_TO_SPEECH": {
+    "llm_input_per_mtok": 0.0,
+    "llm_output_per_mtok": 0.0,
+    "stt_per_minute": 0.0,
+    "tts_per_mchar": 0.0
+  }
+}
